@@ -1,0 +1,33 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color dark_background
+color health_bar
+color mana_bar
+color purple_200
+color purple_500
+color purple_700
+color teal_200
+color teal_700
+color transparent
+color white
+drawable ic_launcher_foreground
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+string dwarf
+string elf
+string human
+string mage
+string menu_continue
+string menu_exit
+string menu_new_game
+string menu_settings
+string orc
+string paladin
+string profession_selection_title
+string race_selection_title
+string rogue
+string splash_title
+string warrior
+style Theme.ARPG

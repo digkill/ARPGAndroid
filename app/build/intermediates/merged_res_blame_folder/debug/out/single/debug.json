@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "org.mediarise.arpg.app-merged_res-51:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "org.mediarise.arpg.app-main-53:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "org.mediarise.arpg.app-merged_res-51:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "org.mediarise.arpg.app-main-53:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "/Users/digkill/.gradle/daemon/8.12/org.mediarise.arpg.app-merged_res-51:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/Users/digkill/.gradle/daemon/8.12/org.mediarise.arpg.app-main-53:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/Users/digkill/.gradle/daemon/8.12/org.mediarise.arpg.app-merged_res-51:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "/Users/digkill/.gradle/daemon/8.12/org.mediarise.arpg.app-main-53:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "org.mediarise.arpg.app-merged_res-51:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "org.mediarise.arpg.app-main-53:/mipmap-anydpi-v26/ic_launcher.xml"
+    }
+]
