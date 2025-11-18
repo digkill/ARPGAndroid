@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MOBA RPG</string>
+    <string name="splash_title">MOBA RPG</string>
+    <string name="menu_new_game">Новая игра</string>
+    <string name="menu_continue">Продолжить</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_exit">Выход</string>
+    <string name="race_selection_title">Выбор расы</string>
+    <string name="profession_selection_title">Выбор профессии</string>
+    <string name="human">Человек</string>
+    <string name="elf">Эльф</string>
+    <string name="dwarf">Гном</string>
+    <string name="orc">Орк</string>
+    <string name="warrior">Воин</string>
+    <string name="mage">Маг</string>
+    <string name="rogue">Разбойник</string>
+    <string name="paladin">Паладин</string>
+</resources>
+
