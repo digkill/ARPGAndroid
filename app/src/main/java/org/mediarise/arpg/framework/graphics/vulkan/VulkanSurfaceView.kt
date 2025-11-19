@@ -6,7 +6,6 @@ import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.Choreographer
-import org.mediarise.arpg.framework.core.GameScene
 
 /**
  * SurfaceView для Vulkan рендеринга.

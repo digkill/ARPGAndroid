@@ -3,25 +3,15 @@ package org.mediarise.arpg.framework.graphics.vulkan
 import android.content.Context
 import android.util.Log
 import android.view.Surface
-import org.mediarise.arpg.framework.core.GameScene
-import kotlin.math.cos
-import kotlin.math.sin
+import org.mediarise.arpg.framework.engine.GameEngine
 
 class VulkanRenderer(private val context: Context) {
     
     private val meshRenderer = VulkanMeshRenderer()
-    private var scene: GameScene? = null
+    private var gameEngine: GameEngine? = null
     
     private val viewMatrix = FloatArray(16)
     private val projectionMatrix = FloatArray(16)
-    
-    private var cameraDistance = 22.5f
-    private var cameraHeight = 15.0f
-    private var cameraAngle = 0f
-    private var cameraPitch = 45f
-    private var targetX = 0f
-    private var targetY = 0f
-    private var targetZ = 0f
     
     private var vulkanInstance: Long = 0
     private var physicalDevice: Long = 0
@@ -32,26 +22,25 @@ class VulkanRenderer(private val context: Context) {
     private var commandPool: Long = 0
     private var isInitialized = false
     
-    fun setScene(gameScene: GameScene) {
-        this.scene = gameScene
+    fun setGameEngine(engine: GameEngine) {
+        this.gameEngine = engine
     }
     
+    // Камера управляется через GameEngine
     fun setCameraTarget(x: Float, y: Float, z: Float) {
-        targetX = x
-        targetY = y
-        targetZ = z
+        gameEngine?.setCameraTarget(x, y, z)
     }
     
     fun rotateCamera(deltaAngle: Float) {
-        cameraAngle += deltaAngle
+        gameEngine?.rotateCamera(deltaAngle)
     }
     
     fun adjustCameraPitch(deltaPitch: Float) {
-        cameraPitch = (cameraPitch + deltaPitch).coerceIn(10f, 80f)
+        gameEngine?.adjustCameraPitch(deltaPitch)
     }
     
     fun zoomCamera(deltaZoom: Float) {
-        cameraDistance = (cameraDistance * (1.0f - deltaZoom)).coerceIn(5.0f, 50.0f)
+        gameEngine?.zoomCamera(deltaZoom)
     }
     
     fun initialize(surface: Surface, width: Int, height: Int): Boolean {
@@ -107,25 +96,19 @@ class VulkanRenderer(private val context: Context) {
     fun renderFrame(): Boolean {
         if (!isInitialized) return false
         
-        val currentScene = scene ?: return false
+        val engine = gameEngine ?: return false
         
-        val angleRad = Math.toRadians(cameraAngle.toDouble())
-        val pitchRad = Math.toRadians(cameraPitch.toDouble())
+        // Получаем матрицы из движка
+        val view = engine.getViewMatrix()
+        val proj = engine.getProjectionMatrix()
+        view.copyInto(viewMatrix)
+        proj.copyInto(projectionMatrix)
         
-        val hDist = cameraDistance * cos(pitchRad)
-        val vDist = cameraDistance * sin(pitchRad)
-        
-        val camX = targetX + (hDist * sin(angleRad)).toFloat()
-        val camY = targetY + vDist.toFloat()
-        val camZ = targetZ + (hDist * cos(angleRad)).toFloat()
-        
-        android.opengl.Matrix.setLookAtM(viewMatrix, 0, camX, camY, camZ, targetX, targetY, targetZ, 0f, 1f, 0f)
-        
-        return renderVulkanFrame(currentScene.getObjects(), viewMatrix, projectionMatrix)
+        return renderVulkanFrame(engine, viewMatrix, projectionMatrix)
     }
     
     private fun renderVulkanFrame(
-        objects: List<org.mediarise.arpg.framework.core.GameObject>,
+        engine: GameEngine,
         viewMatrix: FloatArray,
         projectionMatrix: FloatArray
     ): Boolean {
@@ -137,14 +120,30 @@ class VulkanRenderer(private val context: Context) {
         val commandBuffer = getCommandBuffer(imageIndex)
         if (commandBuffer == 0L) return false
         
-        objects.forEach { obj ->
-            if (obj.isVisible && obj.modelData != null) {
-                meshRenderer.render(
-                    commandBuffer,
-                    obj,
-                    viewMatrix,
-                    projectionMatrix
-                )
+        // Рендерим объекты из движка
+        val objectCount = engine.getObjectCount()
+        for (i in 0 until objectCount) {
+            if (engine.isObjectVisible(i)) {
+                val transform = engine.getObjectTransform(i)
+                val modelDataHandle = engine.getObjectModelData(i)
+                
+                if (modelDataHandle != 0L) {
+                    val vertices = engine.getModelVertices(modelDataHandle)
+                    val vertexCount = engine.getModelVertexCount(modelDataHandle)
+                    val indices = engine.getModelIndices(modelDataHandle)
+                    val indexCount = engine.getModelIndexCount(modelDataHandle)
+                    
+                    meshRenderer.render(
+                        commandBuffer,
+                        vertices,
+                        vertexCount,
+                        if (indexCount > 0) indices else null,
+                        indexCount,
+                        transform,
+                        viewMatrix,
+                        projectionMatrix
+                    )
+                }
             }
         }
         

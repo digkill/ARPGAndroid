@@ -18,6 +18,11 @@ add_library(vulkan_renderer SHARED
     vulkan_swapchain.cpp
     vulkan_pipeline.cpp
     vulkan_buffers.cpp
+    game_engine_jni.cpp
+    game_engine/Transform.cpp
+    game_engine/GameObject.cpp
+    game_engine/GameScene.cpp
+    game_engine/GameEngine.cpp
 )
 
 # Include directories for headers

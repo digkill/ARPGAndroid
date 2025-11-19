@@ -1,7 +1,9 @@
 package org.mediarise.arpg.framework.graphics.vulkan
 
 import android.util.Log
-import org.mediarise.arpg.framework.core.GameObject
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
 
 class VulkanMeshRenderer {
 
@@ -34,42 +36,64 @@ class VulkanMeshRenderer {
         }
     }
 
-    fun render(commandBuffer: Long, gameObject: GameObject, viewMatrix: FloatArray, projectionMatrix: FloatArray) {
-        if (!isInitialized() || gameObject.modelData == null) return
+    fun render(
+        commandBuffer: Long,
+        vertices: FloatArray,
+        vertexCount: Int,
+        indices: IntArray?,
+        indexCount: Int,
+        transformMatrix: FloatArray,
+        viewMatrix: FloatArray,
+        projectionMatrix: FloatArray
+    ) {
+        if (!isInitialized() || vertexCount == 0) return
 
-        val modelData = gameObject.modelData!!
-
+        // Вычисляем MVP матрицу
         android.opengl.Matrix.multiplyMM(vpMatrix, 0, projectionMatrix, 0, viewMatrix, 0)
-        android.opengl.Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, gameObject.transform.getMatrix(), 0)
+        android.opengl.Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, transformMatrix, 0)
 
-        val vertexBuffer = getOrCreateVertexBuffer(device, commandPool, modelData.vertices, modelData.vertexCount)
+        // Конвертируем FloatArray в FloatBuffer
+        val vertexBuffer = ByteBuffer.allocateDirect(vertices.size * 4)
+            .order(ByteOrder.nativeOrder())
+            .asFloatBuffer()
+        vertexBuffer.put(vertices)
+        vertexBuffer.position(0)
 
-        if (vertexBuffer == 0L) {
+        val vulkanVertexBuffer = getOrCreateVertexBuffer(device, commandPool, vertexBuffer, vertexCount)
+
+        if (vulkanVertexBuffer == 0L) {
             Log.e("VulkanMeshRenderer", "Failed to create vertex buffer")
             return
         }
 
-        if (modelData.indexBuffer != null && modelData.indexCount > 0) {
-            val indexBuffer = getOrCreateIndexBuffer(device, commandPool, modelData.indexBuffer, modelData.indexCount, modelData.indexType)
-            if (indexBuffer == 0L) {
+        if (indices != null && indexCount > 0) {
+            // Конвертируем IntArray в Buffer
+            val indexBuffer = ByteBuffer.allocateDirect(indices.size * 4)
+                .order(ByteOrder.nativeOrder())
+                .asIntBuffer()
+            indexBuffer.put(indices)
+            indexBuffer.position(0)
+
+            val vulkanIndexBuffer = getOrCreateIndexBuffer(device, commandPool, indexBuffer, indexCount, 5125) // GL_UNSIGNED_INT
+            if (vulkanIndexBuffer == 0L) {
                 Log.e("VulkanMeshRenderer", "Failed to create index buffer")
                 return
             }
             drawMeshIndexed(
                 commandBuffer,
                 pipeline,
-                vertexBuffer,
-                indexBuffer,
-                modelData.indexCount,
-                modelData.indexType,
+                vulkanVertexBuffer,
+                vulkanIndexBuffer,
+                indexCount,
+                5125, // GL_UNSIGNED_INT
                 mvpMatrix
             )
         } else {
             drawMeshArrays(
                 commandBuffer,
                 pipeline,
-                vertexBuffer,
-                modelData.vertexCount,
+                vulkanVertexBuffer,
+                vertexCount,
                 mvpMatrix
             )
         }
