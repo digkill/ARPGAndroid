@@ -13,4 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
-/app/build
+
+# Android build artifacts
+app/build/
+*.apk
+*.aab

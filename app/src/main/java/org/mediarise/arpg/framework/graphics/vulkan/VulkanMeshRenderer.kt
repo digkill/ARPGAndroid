@@ -51,6 +51,9 @@ class VulkanMeshRenderer {
         // Вычисляем MVP матрицу
         android.opengl.Matrix.multiplyMM(vpMatrix, 0, projectionMatrix, 0, viewMatrix, 0)
         android.opengl.Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, transformMatrix, 0)
+        
+        // Сохраняем model матрицу для шейдера
+        val modelMatrix = transformMatrix
 
         // Конвертируем FloatArray в FloatBuffer
         val vertexBuffer = ByteBuffer.allocateDirect(vertices.size * 4)
@@ -86,7 +89,8 @@ class VulkanMeshRenderer {
                 vulkanIndexBuffer,
                 indexCount,
                 5125, // GL_UNSIGNED_INT
-                mvpMatrix
+                mvpMatrix,
+                modelMatrix
             )
         } else {
             drawMeshArrays(
@@ -94,7 +98,8 @@ class VulkanMeshRenderer {
                 pipeline,
                 vulkanVertexBuffer,
                 vertexCount,
-                mvpMatrix
+                mvpMatrix,
+                modelMatrix
             )
         }
     }
@@ -117,7 +122,7 @@ class VulkanMeshRenderer {
     private external fun destroyGraphicsPipeline(device: Long, pipeline: Long)
     private external fun getOrCreateVertexBuffer(device: Long, commandPool: Long, vertices: java.nio.FloatBuffer, count: Int): Long
     private external fun getOrCreateIndexBuffer(device: Long, commandPool: Long, indices: java.nio.Buffer, count: Int, type: Int): Long
-    private external fun drawMeshIndexed(commandBuffer: Long, pipeline: Long, vertexBuffer: Long, indexBuffer: Long, indexCount: Int, indexType: Int, mvpMatrix: FloatArray)
-    private external fun drawMeshArrays(commandBuffer: Long, pipeline: Long, vertexBuffer: Long, vertexCount: Int, mvpMatrix: FloatArray)
+    private external fun drawMeshIndexed(commandBuffer: Long, pipeline: Long, vertexBuffer: Long, indexBuffer: Long, indexCount: Int, indexType: Int, mvpMatrix: FloatArray, modelMatrix: FloatArray)
+    private external fun drawMeshArrays(commandBuffer: Long, pipeline: Long, vertexBuffer: Long, vertexCount: Int, mvpMatrix: FloatArray, modelMatrix: FloatArray)
     private external fun cleanupBuffers(device: Long)
 }

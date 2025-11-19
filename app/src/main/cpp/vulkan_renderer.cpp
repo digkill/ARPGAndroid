@@ -306,7 +306,7 @@ Java_org_mediarise_arpg_framework_graphics_vulkan_VulkanMeshRenderer_getOrCreate
 }
 
 JNIEXPORT void JNICALL
-Java_org_mediarise_arpg_framework_graphics_vulkan_VulkanMeshRenderer_drawMeshIndexed(JNIEnv *env, jobject thiz, jlong commandBuffer, jlong pipeline, jlong vertexBuffer, jlong indexBuffer, jint indexCount, jint indexType, jfloatArray mvpMatrix) {
+Java_org_mediarise_arpg_framework_graphics_vulkan_VulkanMeshRenderer_drawMeshIndexed(JNIEnv *env, jobject thiz, jlong commandBuffer, jlong pipeline, jlong vertexBuffer, jlong indexBuffer, jint indexCount, jint indexType, jfloatArray mvpMatrix, jfloatArray modelMatrix) {
     if (commandBuffer == 0 || pipeline == 0 || vertexBuffer == 0 || indexBuffer == 0 || mvpMatrix == nullptr) {
         LOGE("drawMeshIndexed validation failed");
         return;
@@ -327,8 +327,17 @@ Java_org_mediarise_arpg_framework_graphics_vulkan_VulkanMeshRenderer_drawMeshInd
     vkCmdBindIndexBuffer(cmd, idxBuffer, 0, vkIndexType);
 
     jfloat* mvp = env->GetFloatArrayElements(mvpMatrix, nullptr);
-    vkCmdPushConstants(cmd, g_context.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(float) * 16, mvp);
+    jfloat* model = env->GetFloatArrayElements(modelMatrix, nullptr);
+    
+    // Объединяем MVP и Model матрицы в один буфер
+    float pushConstants[32];
+    memcpy(pushConstants, mvp, sizeof(float) * 16);
+    memcpy(pushConstants + 16, model, sizeof(float) * 16);
+    
+    vkCmdPushConstants(cmd, g_context.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(float) * 32, pushConstants);
+    
     env->ReleaseFloatArrayElements(mvpMatrix, mvp, JNI_ABORT);
+    env->ReleaseFloatArrayElements(modelMatrix, model, JNI_ABORT);
 
     vkCmdDrawIndexed(cmd, indexCount, 1, 0, 0, 0);
 }

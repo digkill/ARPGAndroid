@@ -142,9 +142,10 @@ VkPipeline createGraphicsPipeline(VkDevice device, VkRenderPass renderPass, VkDe
 
     VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo, fragShaderStageInfo};
 
+    // Поддержка как моделей с UV, так и без UV
     VkVertexInputBindingDescription bindingDescription{};
     bindingDescription.binding = 0;
-    bindingDescription.stride = sizeof(float) * 5; // 5 floats per vertex (XYZUV)
+    bindingDescription.stride = sizeof(float) * 5; // 5 floats per vertex (XYZUV) или 3 (XYZ)
     bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 
     std::vector<VkVertexInputAttributeDescription> attributeDescriptions(2);
@@ -153,7 +154,7 @@ VkPipeline createGraphicsPipeline(VkDevice device, VkRenderPass renderPass, VkDe
     attributeDescriptions[0].location = 0;
     attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT; // vec3
     attributeDescriptions[0].offset = 0;
-    // UV
+    // UV (если нет UV, будет (0,0))
     attributeDescriptions[1].binding = 0;
     attributeDescriptions[1].location = 1;
     attributeDescriptions[1].format = VK_FORMAT_R32G32_SFLOAT; // vec2
@@ -210,7 +211,7 @@ VkPipeline createGraphicsPipeline(VkDevice device, VkRenderPass renderPass, VkDe
     VkPushConstantRange pushConstantRange{};
     pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
     pushConstantRange.offset = 0;
-    pushConstantRange.size = sizeof(float) * 16;
+    pushConstantRange.size = sizeof(float) * 32; // MVP (16) + Model (16)
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
