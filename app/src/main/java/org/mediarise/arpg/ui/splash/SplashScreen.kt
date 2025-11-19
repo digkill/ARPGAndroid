@@ -15,30 +15,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.mediarise.arpg.ui.splash.components.VideoPlayer
 
 @Composable
 fun SplashScreen(
-    onNavigateToMenu: () -> Unit
+    onNavigateToMenu: () -> Unit,
+    onNavigateToShaderLoading: () -> Unit
 ) {
-    var startAnimation by remember { mutableStateOf(false) }
-    val alphaAnim = animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = 2000
-        ), label = ""
-    )
-
-    LaunchedEffect(key1 = true) {
-        startAnimation = true
-        delay(2500)
-        onNavigateToMenu()
+    var showVideo by remember { mutableStateOf(true) }
+    var videoEnded by remember { mutableStateOf(false) }
+    
+    LaunchedEffect(videoEnded) {
+        if (videoEnded) {
+            delay(500) // Small delay after video ends
+            onNavigateToShaderLoading()
+        }
     }
 
-    Splash(alpha = alphaAnim.value)
-}
-
-@Composable
-fun Splash(alpha: Float) {
     Box(
         modifier = Modifier
             .background(
@@ -52,24 +45,37 @@ fun Splash(alpha: Float) {
             .fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "MOBA RPG",
-                fontSize = 48.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White.copy(alpha = alpha),
-                textAlign = TextAlign.Center
+        if (showVideo) {
+            // Video player
+            VideoPlayer(
+                videoPath = "video/Splash_logo_video.mp4",
+                modifier = Modifier.fillMaxSize(),
+                onVideoEnd = {
+                    videoEnded = true
+                    showVideo = false
+                }
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "3D Adventure Awaits",
-                fontSize = 18.sp,
-                color = Color.White.copy(alpha = alpha * 0.7f),
-                textAlign = TextAlign.Center
-            )
+        } else {
+            // Fallback text if video fails to load
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "MOBA RPG",
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "3D Adventure Awaits",
+                    fontSize = 18.sp,
+                    color = Color.White.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

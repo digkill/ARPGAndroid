@@ -23,6 +23,9 @@ add_library(vulkan_renderer SHARED
 # Include directories for headers
 target_include_directories(vulkan_renderer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Add linker flag for 16KB page size compatibility
+target_link_options(vulkan_renderer PRIVATE "-Wl,-z,max-page-size=16384")
+
 target_link_libraries(vulkan_renderer
     ${log-lib}
     ${android-lib}

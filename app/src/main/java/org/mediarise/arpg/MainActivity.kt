@@ -29,8 +29,10 @@ import org.mediarise.arpg.ui.race.RaceSelectionScreen
 import org.mediarise.arpg.ui.splash.SplashScreen
 import org.mediarise.arpg.ui.theme.ARPGTheme
 import org.mediarise.arpg.ui.world.WorldSelectionScreen
+import org.mediarise.arpg.ui.shaders.ShaderLoadingScreen
 import org.mediarise.arpg.data.World
 import org.mediarise.arpg.data.Worlds
+import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +58,23 @@ class MainActivity : ComponentActivity() {
                                 onNavigateToMenu = {
                                     navController.navigate("menu") {
                                         popUpTo("splash") { inclusive = true }
+                                    }
+                                },
+                                onNavigateToShaderLoading = {
+                                    navController.navigate("shader_loading") {
+                                        popUpTo("splash") { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                        
+                        composable("shader_loading") {
+                            val context = LocalContext.current
+                            ShaderLoadingScreen(
+                                context = context,
+                                onShadersReady = {
+                                    navController.navigate("menu") {
+                                        popUpTo("shader_loading") { inclusive = true }
                                     }
                                 }
                             )
@@ -159,86 +178,47 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    /**
-     * Helper function to create animation paths for a hero
-     * @param heroFolderName Name of the hero folder
-     * @param format Model format (GLB or FBX), defaults to GLB
-     */
-    private fun createHeroAnimations(
-        heroFolderName: String,
-        format: ModelFormat = ModelFormat.GLB
-    ): HeroAnimations {
-        val basePath = "models/heroes/$heroFolderName/animations"
-        val extension = when (format) {
-            ModelFormat.GLB -> "glb"
-            ModelFormat.FBX -> "fbx"
-        }
-        return HeroAnimations(
-            idle = "$basePath/idle.$extension",
-            walking = "$basePath/walking.$extension",
-            run = "$basePath/run.$extension",
-            skill1 = "$basePath/skill1.$extension",
-            skill2 = "$basePath/skill2.$extension",
-            skill3 = "$basePath/skill3.$extension",
-            skill4 = "$basePath/skill4.$extension",
-            ult = "$basePath/ult.$extension",
-            death = "$basePath/death.$extension",
-            wakeup = "$basePath/wakeup.$extension",
-            stun = "$basePath/stun.$extension",
-            take = "$basePath/take.$extension",
-            talking = "$basePath/talking.$extension",
-            idleFight = "$basePath/idle_fight.$extension",
-            jump = "$basePath/jump.$extension",
-            won = "$basePath/won.$extension",
-            lose = "$basePath/lose.$extension",
-            heal = "$basePath/heal.$extension",
-            debaf = "$basePath/debaf.$extension",
-            scary = "$basePath/scary.$extension",
-            dance = "$basePath/dance.$extension"
-        )
-    }
-
+    
     private fun getAvailableHeroes(profession: Profession): List<Hero> {
+        val wyvernModelPath = "models/heroes/wyvern_animated.glb"
+        val wyvernAnimations = HeroAnimations(
+            idle = wyvernModelPath, walking = wyvernModelPath, run = wyvernModelPath,
+            skill1 = wyvernModelPath, skill2 = wyvernModelPath, skill3 = wyvernModelPath,
+            skill4 = wyvernModelPath, ult = wyvernModelPath, death = wyvernModelPath,
+            wakeup = wyvernModelPath, stun = wyvernModelPath, take = wyvernModelPath,
+            talking = wyvernModelPath, idleFight = wyvernModelPath, jump = wyvernModelPath,
+            won = wyvernModelPath, lose = wyvernModelPath, heal = wyvernModelPath,
+            debaf = wyvernModelPath, scary = wyvernModelPath, dance = wyvernModelPath
+        )
+
         return when (profession) {
             Profession.WARRIOR -> listOf(
                 Hero(
-                    id = "abyssus",
-                    name = "Abyssus",
-                    description = "Воин хаоса с темной силой",
-                    modelPath = "models/heroes/Abyssus/Abyssus.glb",
+                    id = "abyssus_wyvern",
+                    name = "Wyvern Rider Abyssus",
+                    description = "A mighty wyvern, ready for battle.",
+                    modelPath = wyvernModelPath,
                     profession = Profession.WARRIOR,
-                    animations = createHeroAnimations("Abyssus")
+                    animations = wyvernAnimations
                 ),
                 Hero(
-                    id = "sunbreaker_woman",
-                    name = "SunBreaker",
-                    description = "Воин света с солнечной силой",
-                    modelPath = "models/heroes/SunBreaker/monkit.glb", // Основная модель для героя
+                    id = "sunbreaker_wyvern",
+                    name = "Wyvern Rider SunBreaker",
+                    description = "A radiant wyvern, ready for battle.",
+                    modelPath = wyvernModelPath,
                     profession = Profession.WARRIOR,
-                    animations = HeroAnimations(
-                        idle = "models/heroes/SunBreaker/monkit.glb",
-                        walking = "models/heroes/SunBreaker/monkit.glb",
-                        run = null,
-                        skill1 = null,
-                        skill2 = null,
-                        skill3 = null,
-                        skill4 = null,
-                        ult = null,
-                        death = null,
-                        wakeup = null,
-                        stun = null,
-                        take = null,
-                        talking = null,
-                        idleFight = null,
-                        jump = null,
-                        won = null,
-                        lose = null,
-                        heal = null,
-                        debaf = null,
-                        scary = null,
-                        dance = null
-                    )
+                    animations = wyvernAnimations
+                )
+            )
+            // For other professions, we can also return wyverns or_ an empty list
+            Profession.MAGE -> listOf(
+                 Hero(
+                    id = "mage_wyvern",
+                    name = "Arcane Wyvern",
+                    description = "A magical wyvern, ready for battle.",
+                    modelPath = wyvernModelPath,
+                    profession = Profession.MAGE,
+                    animations = wyvernAnimations
                 )
             )
             else -> emptyList()
@@ -246,57 +226,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun createCharacter(race: Race, profession: Profession, hero: Hero?, world: World?): Character {
-        // Use default world for race if no world selected
         val selectedWorld = world ?: Worlds.getDefaultWorldForRace(race)
         val baseStats = when (race) {
-            Race.HUMAN -> CharacterStats(
-                strength = 10,
-                agility = 10,
-                intelligence = 10
-            )
-            Race.ELF -> CharacterStats(
-                strength = 8,
-                agility = 12,
-                intelligence = 15
-            )
-            Race.DWARF -> CharacterStats(
-                strength = 15,
-                agility = 8,
-                intelligence = 10
-            )
-            Race.ORC -> CharacterStats(
-                strength = 12,
-                agility = 15,
-                intelligence = 8
-            )
-            Race.CHAOS -> CharacterStats(
-                strength = 14,
-                agility = 12,
-                intelligence = 12
-            )
+            Race.HUMAN -> CharacterStats(strength = 10, agility = 10, intelligence = 10)
+            Race.ELF -> CharacterStats(strength = 8, agility = 12, intelligence = 15)
+            Race.DWARF -> CharacterStats(strength = 15, agility = 8, intelligence = 10)
+            Race.ORC -> CharacterStats(strength = 12, agility = 15, intelligence = 8)
+            Race.CHAOS -> CharacterStats(strength = 14, agility = 12, intelligence = 12)
         }
 
         val professionBonus = when (profession) {
-            Profession.WARRIOR -> CharacterStats(
-                strength = 5,
-                agility = 2,
-                intelligence = 1
-            )
-            Profession.MAGE -> CharacterStats(
-                strength = 1,
-                agility = 2,
-                intelligence = 8
-            )
-            Profession.ROGUE -> CharacterStats(
-                strength = 2,
-                agility = 8,
-                intelligence = 3
-            )
-            Profession.PALADIN -> CharacterStats(
-                strength = 4,
-                agility = 3,
-                intelligence = 4
-            )
+            Profession.WARRIOR -> CharacterStats(strength = 5, agility = 2, intelligence = 1)
+            Profession.MAGE -> CharacterStats(strength = 1, agility = 2, intelligence = 8)
+            Profession.ROGUE -> CharacterStats(strength = 2, agility = 8, intelligence = 3)
+            Profession.PALADIN -> CharacterStats(strength = 4, agility = 3, intelligence = 4)
         }
 
         val finalStats = CharacterStats(
@@ -312,5 +255,3 @@ class MainActivity : ComponentActivity() {
         return Character(race, profession, hero, finalStats, selectedWorld)
     }
 }
-
-

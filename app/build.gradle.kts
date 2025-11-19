@@ -98,6 +98,11 @@ dependencies {
     // JSON parsing for glTF/GLB models
     implementation("com.google.code.gson:gson:2.10.1")
     
+    // ExoPlayer for video playback
+    implementation("androidx.media3:media3-exoplayer:1.2.0")
+    implementation("androidx.media3:media3-ui:1.2.0")
+    implementation("androidx.media3:media3-common:1.2.0")
+    
     // Note: For full GLB/glTF support, consider:
     // 1. Google Filament (https://github.com/google/filament) - full 3D engine with GLB support
     // 2. Convert FBX to GLB using Blender or other tools
