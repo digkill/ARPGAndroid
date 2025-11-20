@@ -1,18 +1,16 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    // KorGE3D плагин может требовать другую конфигурацию
-    // Пока добавляем зависимости напрямую
 }
 
 android {
     namespace = "org.mediarise.arpg"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "org.mediarise.arpg"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -21,10 +19,9 @@ android {
             useSupportLibrary = true
         }
         
-    // NDK нужен для OpenGL/C++ движка (пока используем его, так как KorGE3D не настроен)
-    ndk {
-        abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-    }
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        }
         
         // externalNativeBuild {
         //     cmake {
@@ -70,6 +67,10 @@ android {
     }
     
     packaging {
+        jniLibs {
+            // Filament native .so должны упаковываться как обычные библиотеки, иначе может не находиться JNI
+            useLegacyPackaging = true
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
@@ -89,34 +90,20 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("com.google.android.material:material:1.12.0")
     
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.7.5")
     
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
-    
-    // KorGE3D - Kotlin Multiplatform 3D Game Engine
-    // ВАЖНО: KorGE может использовать другой groupId или требовать специальную настройку проекта
-    // Проверьте актуальную информацию на: https://github.com/korlibs/korge
-    // 
-    // Возможные варианты:
-    // 1. KorGE может требовать Kotlin Multiplatform структуру проекта
-    // 2. Может быть нужен другой groupId (например, com.soywiz.korge вместо com.soywiz.korlibs.korge)
-    // 3. Может быть нужен специальный плагин или репозиторий
-    //
-    // ВРЕМЕННО ЗАКОММЕНТИРОВАНО - нужно найти правильный способ добавления зависимостей
-    // val korgeVersion = "3.0.0"
-    // implementation("com.soywiz.korlibs.korge:korge:$korgeVersion")
-    // implementation("com.soywiz.korlibs.korge:korge-android:$korgeVersion")
-    // implementation("com.soywiz.korlibs.korge:korge-3d:$korgeVersion")
-    
-    // TODO: Найти правильный способ добавления KorGE3D зависимостей
-    // Возможно, нужно:
-    // 1. Использовать другой groupId
-    // 2. Добавить специальный репозиторий
-    // 3. Использовать Kotlin Multiplatform структуру проекта
-    // 4. Использовать другой 3D движок (например, Filament, Three.js для Android, или вернуться к OpenGL)
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+
+    // Filament 3D engine
+    // Фиксируем Filament локально, чтобы гарантированно подтянуть .so (скачаны в app/libs)
+    implementation(files("libs/filament-android-1.57.1.aar"))
+    implementation(files("libs/gltfio-android-1.57.1.aar"))
+    implementation(files("libs/filament-utils-android-1.57.1.aar"))
     
     // JSON parsing for glTF/GLB models (все еще нужен для парсинга)
     implementation("com.google.code.gson:gson:2.10.1")

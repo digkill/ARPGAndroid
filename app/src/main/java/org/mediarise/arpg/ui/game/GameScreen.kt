@@ -336,9 +336,9 @@ fun GameScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Game3DView(
-            renderer = renderer,
-            gameEngine = gameEngine,
+        Engine3DView(
+            // Принудительно используем лёгкую модель, чтобы не ловить краши по лимиту костей Filament
+            modelPath = "models/heroes/SunBreaker/monkit_simple.glb",
             modifier = Modifier.fillMaxSize()
         )
 

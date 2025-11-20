@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ARPG" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Используем MaterialComponents, чтобы 3D-фрагмент с FloatingActionButton корректно инфлейтился -->
+    <style name="Theme.ARPG" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
 </resources>
 

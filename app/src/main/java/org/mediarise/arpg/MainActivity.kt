@@ -1,7 +1,6 @@
 package org.mediarise.arpg
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -49,7 +49,7 @@ import org.mediarise.arpg.data.Worlds
  * Выбранные параметры персонажа сохраняются в состоянии Activity
  * и используются при создании финального персонажа.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     /**
      * Инициализация Activity и настройка UI
      * 
@@ -292,7 +292,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun getAvailableHeroes(profession: Profession): List<Hero> {
         // Путь к модели героя (используется для всех героев)
-        val wyvernModelPath = "models/heroes/female_rigged_base_mesh_catwalking_free.glb"
+        val wyvernModelPath = "models/heroes/wyvern_animated.glb"
         
         // Анимации виверна (все анимации используют одну и ту же модель)
         val wyvernAnimations = HeroAnimations(
