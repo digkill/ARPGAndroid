@@ -19,8 +19,7 @@ import org.mediarise.arpg.ui.splash.components.VideoPlayer
 
 @Composable
 fun SplashScreen(
-    onNavigateToMenu: () -> Unit,
-    onNavigateToShaderLoading: () -> Unit
+    onNavigateToMenu: () -> Unit
 ) {
     var showVideo by remember { mutableStateOf(true) }
     var videoEnded by remember { mutableStateOf(false) }
@@ -28,7 +27,7 @@ fun SplashScreen(
     LaunchedEffect(videoEnded) {
         if (videoEnded) {
             delay(500) // Small delay after video ends
-            onNavigateToShaderLoading()
+            onNavigateToMenu()
         }
     }
 
@@ -79,4 +78,3 @@ fun SplashScreen(
         }
     }
 }
-

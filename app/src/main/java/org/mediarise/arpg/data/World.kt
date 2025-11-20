@@ -20,7 +20,7 @@ object Worlds {
         id = "human_village",
         name = "Деревня людей",
         description = "Мирная деревня людей",
-        modelPath = "models/Landscape/Terrain_Dristibute_GN.usdz",
+        modelPath = null,  // Используется зеленая плоскость
         race = Race.HUMAN,
         isDefault = true
     )
@@ -40,10 +40,10 @@ object Worlds {
     )
     
     val DESERT = World(
-        id = "desert",
+        id = "EndlessDesert",
         name = "Пустыня",
         description = "Бескрайняя пустыня",
-        modelPath = null
+        modelPath = "models/worlds/EndlessDesert.glb/EndlessDesert.glb"
     )
     
     val OCEAN = World(
@@ -122,4 +122,3 @@ object Worlds {
             ?: FOREST
     }
 }
-

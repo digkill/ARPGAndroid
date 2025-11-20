@@ -1,6 +1,8 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    // KorGE3D плагин может требовать другую конфигурацию
+    // Пока добавляем зависимости напрямую
 }
 
 android {
@@ -19,19 +21,20 @@ android {
             useSupportLibrary = true
         }
         
-        // NDK для Vulkan
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-        }
+    // NDK нужен для OpenGL/C++ движка (пока используем его, так как KorGE3D не настроен)
+    ndk {
+        abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+    }
         
-        externalNativeBuild {
-            cmake {
-                cppFlags += "-std=c++17"
-                arguments += listOf("-DANDROID_STL=c++_shared")
-            }
-        }
+        // externalNativeBuild {
+        //     cmake {
+        //         cppFlags += "-std=c++17"
+        //         arguments += listOf("-DANDROID_STL=c++_shared")
+        //     }
+        // }
     }
     
+    // CMake нужен для OpenGL/C++ движка (пока используем его)
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -93,9 +96,29 @@ dependencies {
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
     
-    // Vulkan support - requires NDK and native code
+    // KorGE3D - Kotlin Multiplatform 3D Game Engine
+    // ВАЖНО: KorGE может использовать другой groupId или требовать специальную настройку проекта
+    // Проверьте актуальную информацию на: https://github.com/korlibs/korge
+    // 
+    // Возможные варианты:
+    // 1. KorGE может требовать Kotlin Multiplatform структуру проекта
+    // 2. Может быть нужен другой groupId (например, com.soywiz.korge вместо com.soywiz.korlibs.korge)
+    // 3. Может быть нужен специальный плагин или репозиторий
+    //
+    // ВРЕМЕННО ЗАКОММЕНТИРОВАНО - нужно найти правильный способ добавления зависимостей
+    // val korgeVersion = "3.0.0"
+    // implementation("com.soywiz.korlibs.korge:korge:$korgeVersion")
+    // implementation("com.soywiz.korlibs.korge:korge-android:$korgeVersion")
+    // implementation("com.soywiz.korlibs.korge:korge-3d:$korgeVersion")
     
-    // JSON parsing for glTF/GLB models
+    // TODO: Найти правильный способ добавления KorGE3D зависимостей
+    // Возможно, нужно:
+    // 1. Использовать другой groupId
+    // 2. Добавить специальный репозиторий
+    // 3. Использовать Kotlin Multiplatform структуру проекта
+    // 4. Использовать другой 3D движок (например, Filament, Three.js для Android, или вернуться к OpenGL)
+    
+    // JSON parsing for glTF/GLB models (все еще нужен для парсинга)
     implementation("com.google.code.gson:gson:2.10.1")
     
     // ExoPlayer for video playback
@@ -120,4 +143,3 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
-

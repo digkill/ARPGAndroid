@@ -30,6 +30,16 @@ enum class ModelFormat {
     FBX
 }
 
+/**
+ * Описание скелета и опорных данных для будущего Animator.
+ * Пока используется только для хранения метаданных, загрузка суставов/весов идёт на нативном уровне.
+ */
+data class SkeletonInfo(
+    val jointNames: List<String> = emptyList(),
+    val inverseBindMatrices: List<FloatArray> = emptyList(),
+    val rootJoint: String? = null
+)
+
 enum class HeroAnimation {
     IDLE,
     WALKING,
@@ -120,4 +130,3 @@ data class Character(
     val stats: CharacterStats,
     val world: org.mediarise.arpg.data.World? = null
 )
-
